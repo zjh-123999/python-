@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}学生管理{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4><i class="bi bi-people"></i> 学生管理</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> 添加学生</button>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>序号</th><th>学号</th><th>姓名</th><th>班级</th><th>操作</th></tr></thead>
+            <tbody>
+            {% for s in students %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ s.student_id }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.class_name }}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editStudent({{ s.id }}, '{{ s.student_id }}', '{{ s.name }}', '{{ s.class_name }}')"><i class="bi bi-pencil"></i> 编辑</button>
+                    <form method="POST" action="/students/delete/{{ s.id }}" style="display:inline" onsubmit="return confirm('确认删除 {{ s.name }}？将同时删除该生的所有成绩。')">
+                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> 删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 添加 Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+    <form method="POST" action="/students/add">
+    <div class="modal-header"><h5>添加学生</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <div class="mb-3"><label class="form-label">学号</label><input name="student_id" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">姓名</label><input name="name" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">班级</label><input name="class_name" class="form-control"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" type="submit">确认添加</button></div>
+    </form>
+    </div></div>
+</div>
+
+<!-- 编辑 Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+    <form id="editForm" method="POST">
+    <div class="modal-header"><h5>编辑学生</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <div class="mb-3"><label class="form-label">学号</label><input name="student_id" id="edit_student_id" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">姓名</label><input name="name" id="edit_name" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">班级</label><input name="class_name" id="edit_class" class="form-control"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" type="submit">保存修改</button></div>
+    </form>
+    </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function editStudent(id, sid, name, cls) {
+    document.getElementById('editForm').action = '/students/edit/' + id;
+    document.getElementById('edit_student_id').value = sid;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_class').value = cls;
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+</script>
+{% endblock %}

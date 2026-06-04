@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}首页 — 成绩管理系统{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-speedometer2"></i> 系统概览</h4>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card stat-card p-3" style="border-left-color:#4e73df;">
+            <div class="label">学生总数</div>
+            <div class="value text-primary">{{ students }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-3" style="border-left-color:#1cc88a;">
+            <div class="label">课程总数</div>
+            <div class="value text-success">{{ courses }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-3" style="border-left-color:#f6c23e;">
+            <div class="label">成绩记录</div>
+            <div class="value text-warning">{{ grades }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header fw-bold">成绩分布</div>
+            <div class="card-body">
+                <canvas id="distChart" height="260"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header fw-bold">平均分 Top 5</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>学号</th><th>姓名</th><th>平均分</th><th>门数</th></tr></thead>
+                    <tbody>
+                    {% for s in top %}
+                    <tr>
+                        <td>{{ s.student_id }}</td>
+                        <td>{{ s.name }}</td>
+                        <td><span class="badge bg-primary">{{ s.avg_score }}</span></td>
+                        <td>{{ s.course_count }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const dist = {{ dist|tojson }};
+new Chart(document.getElementById('distChart'), {
+    type: 'bar',
+    data: {
+        labels: ['优秀(≥90)', '良好(80-89)', '中等(70-79)', '及格(60-69)', '不及格(<60)'],
+        datasets: [{
+            label: '人数', data: [dist.excellent, dist.good, dist.medium, dist.pass, dist.fail],
+            backgroundColor: ['#1cc88a','#4e73df','#f6c23e','#fd7e14','#e74a3b'],
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

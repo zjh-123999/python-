@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}统计分析{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-bar-chart"></i> 统计分析</h4>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header fw-bold">成绩分布</div>
+            <div class="card-body"><canvas id="distChart" height="260"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header fw-bold">课程平均分对比</div>
+            <div class="card-body"><canvas id="courseChart" height="260"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header fw-bold">学生成绩排名</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>排名</th><th>学号</th><th>姓名</th><th>班级</th><th>平均分</th><th>课程数</th><th>最高分</th><th>最低分</th></tr></thead>
+            <tbody>
+            {% for s in by_student %}
+            <tr>
+                <td><span class="badge bg-secondary">{{ loop.index }}</span></td>
+                <td>{{ s.student_id }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.class_name }}</td>
+                <td><strong>{{ s.avg_score }}</strong></td>
+                <td>{{ s.course_count }}</td>
+                <td>{{ s.max_score }}</td>
+                <td>{{ s.min_score }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header fw-bold">课程统计详情</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>课程编号</th><th>课程名称</th><th>平均分</th><th>参考人数</th><th>最高分</th><th>最低分</th><th>优秀率</th><th>不及格率</th></tr></thead>
+            <tbody>
+            {% for c in by_course %}
+            <tr>
+                <td>{{ c.course_id }}</td>
+                <td>{{ c.course_name }}</td>
+                <td><strong>{{ c.avg_score }}</strong></td>
+                <td>{{ c.student_count }}</td>
+                <td>{{ c.max_score }}</td>
+                <td>{{ c.min_score }}</td>
+                <td>{{ c.excellent_rate }}%</td>
+                <td><span class="{{ 'text-danger' if c.fail_rate > 0 }}">{{ c.fail_rate }}%</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const dist = {{ dist|tojson }};
+const courses = {{ by_course|tojson }};
+
+new Chart(document.getElementById('distChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['优秀(≥90)', '良好(80-89)', '中等(70-79)', '及格(60-69)', '不及格(<60)'],
+        datasets: [{
+            data: [dist.excellent, dist.good, dist.medium, dist.pass, dist.fail],
+            backgroundColor: ['#1cc88a','#4e73df','#f6c23e','#fd7e14','#e74a3b'],
+        }]
+    },
+    options: { responsive: true }
+});
+
+new Chart(document.getElementById('courseChart'), {
+    type: 'bar',
+    data: {
+        labels: courses.map(c => c.course_name),
+        datasets: [{
+            label: '平均分', data: courses.map(c => c.avg_score),
+            backgroundColor: '#4e73df',
+        }]
+    },
+    options: { responsive: true, scales: { y: { min: 0, max: 100 } } }
+});
+</script>
+{% endblock %}
